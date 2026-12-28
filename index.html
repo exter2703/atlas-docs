@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS-GEARZ: dokumentacja aplikacji Allegro REST API</title>
+<meta name="description" content="ATLAS-GEARZ to wewnętrzny program firmy GEARZ do obsługi zamówień, wysyłki, zwrotów i ofert na własnym koncie Allegro.">
+<meta name="robots" content="noindex, follow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header><div class="wide">
+<a class="brand" href="#opis"><img src="icon.svg" alt="" width="34" height="34"><b>ATLAS-GEARZ</b></a>
+<nav aria-label="Na tej stronie">
+<a href="#opis">Opis</a><a href="#funkcje">Funkcje</a><a href="#polaczenie">Połączenie</a><a href="#uprawnienia">Uprawnienia</a><a href="#bezpieczenstwo">Bezpieczeństwo</a><a href="#kontakt">Kontakt</a>
+</nav></div></header>
+<main id="tresc" class="wide">
+
+<section id="opis">
+<h1>ATLAS-GEARZ</h1>
+<p class="lead">Wewnętrzny program firmy GEARZ do codziennej obsługi sprzedaży na własnym koncie Allegro: od zamówienia, przez pakowanie i wysyłkę, po zwroty i rozliczenia.</p>
+<h2>1. Opis i cel aplikacji</h2>
+<p>ATLAS zbiera zamówienia w jednym miejscu, prowadzi pakowanie i nadawanie paczek, pilnuje stanów magazynowych i pomaga odpowiadać kupującym. Przez Allegro REST API pobiera zamówienia, oferty, wiadomości, zwroty i opłaty z naszego konta, a także zapisuje na nim wynik pracy: status zamówienia, numer przesyłki, dokument sprzedaży, stan i cenę oferty.</p>
+<ul>
+<li>Aplikacja jest prywatna. Łączy się wyłącznie z kontami sprzedawcy należącymi do firmy GEARZ i nie jest udostępniana ani sprzedawana innym firmom.</li>
+<li>Działa na komputerze firmy. Nie ma publicznego panelu ani serwera dostępnego z internetu.</li>
+<li>Korzystają z niej tylko pracownicy firmy, każdy na własnym koncie z uprawnieniami do swojej pracy.</li>
+</ul>
+<h3>Dlaczego osobna aplikacja obok SubBase</h3>
+<p>W firmie działa też SubBase, inny program o innym zadaniu. SubBase przekazuje zamówienia i zwroty do programu księgowego Subiekt GT, a w Allegro odczytuje oceny produktów i obsługuje treść ofert. ATLAS odpowiada za realizację sprzedaży: zamówienia, przesyłki, zwroty, wpłaty i kontakt z kupującymi.</p>
+<p>Każdy program ma własną rejestrację, dzięki czemu prosi tylko o uprawnienia potrzebne do swojej pracy, przedstawia się w Allegro własną nazwą w nagłówku User-Agent, a jego dostęp można cofnąć bez zatrzymywania drugiego programu.</p>
+</section>
+
+<section id="funkcje">
+<h2>2. Zakres funkcjonalny aplikacji</h2>
+<dl class="list">
+<div><dt>Zamówienia</dt><dd>Pobieranie nowych i zmienionych zamówień, płatności i danych dostawy. Zapis statusu realizacji, numeru przesyłki i dokumentu sprzedaży.</dd></div>
+<div><dt>Wysyłka</dt><dd>Nadawanie i anulowanie przesyłek w usłudze Wysyłam z Allegro, etykiety, protokoły nadania i zamawianie odbioru przez kuriera. Odczyt historii śledzenia przesyłek.</dd></div>
+<div><dt>Zwroty i wpłaty</dt><dd>Lista zwrotów kupujących, odrzucenie zwrotu z podaniem powodu, zwrot wpłaty zlecony przez uprawnionego pracownika.</dd></div>
+<div><dt>Wiadomości</dt><dd>Odczyt wiadomości od kupujących i wysyłanie odpowiedzi.</dd></div>
+<div><dt>Dyskusje i reklamacje</dt><dd>Odczyt zgłoszeń, odpowiedzi z załącznikami, zmiana statusu reklamacji.</dd></div>
+<div><dt>Oferty</dt><dd>Lista naszych ofert, synchronizacja stanów i cen z magazynem, wystawianie, wznawianie i kończenie ofert.</dd></div>
+<div><dt>Rozliczenia</dt><dd>Odczyt prowizji i opłat, żeby policzyć zysk z zamówienia.</dd></div>
+</dl>
+</section>
+
+<section id="polaczenie">
+<h2>3. Sposób połączenia z Allegro</h2>
+<p>ATLAS korzysta z <b>OAuth 2.0 Authorization Code Flow z PKCE</b> (metoda S256).</p>
+<ol>
+<li>Właściciel klika w programie „Połącz z Allegro”. ATLAS tworzy jednorazowy <code>state</code> oraz parę <code>code_verifier</code> i <code>code_challenge</code>.</li>
+<li>Przeglądarka otwiera stronę allegro.pl. Tam odbywa się logowanie i zgoda na dostęp. Program nigdy nie widzi hasła do konta Allegro.</li>
+<li>Allegro odsyła przeglądarkę na lokalny adres programu <code>http://localhost:8377/allegro</code>, dostępny tylko na tym komputerze.</li>
+<li>ATLAS sprawdza <code>state</code>, wymienia kod na tokeny i odczytuje nazwę konta, żeby potwierdzić, że podłączono właściwe.</li>
+</ol>
+<p>Token dostępu jest odświeżany automatycznie. Nowo podłączone konto działa w trybie samego odczytu, dopóki właściciel świadomie nie pozwoli programowi na zmiany.</p>
+<p>Każde żądanie zawiera nagłówek z nazwą zarejestrowanej aplikacji, wersją programu i adresem tej strony, na przykład:</p>
+<pre><code>User-Agent: ATLAS-GEARZ/2.1.0 (+https://exter2703.github.io/atlas-docs/)</code></pre>
+</section>
+
+<section id="uprawnienia">
+<h2>4. Wykorzystanie Allegro API i wymagane uprawnienia</h2>
+<p>Każde uprawnienie odpowiada konkretnej funkcji. O uprawnienia do Allegro Ads, kampanii, licytacji, ocen, fulfillmentu i programu partnerskiego ATLAS nie prosi.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Scope</th><th scope="col">Funkcja aplikacji</th><th scope="col">Wykorzystanie</th></tr></thead>
+<tbody>
+<tr><td><code>allegro:api:orders:read</code></td><td>Zamówienia, zwroty</td><td>Odczyt zamówień, zdarzeń, danych dostawy, przesyłek z historią śledzenia i zwrotów kupujących</td></tr>
+<tr><td><code>allegro:api:orders:write</code></td><td>Realizacja zamówień, zwroty</td><td>Zmiana statusu realizacji, dodanie numeru przesyłki i dokumentu sprzedaży, odrzucenie zwrotu</td></tr>
+<tr><td><code>allegro:api:shipments:read</code></td><td>Wysyłam z Allegro</td><td>Odczyt propozycji dostawy, przesyłek, etykiet, protokołów i terminów odbioru</td></tr>
+<tr><td><code>allegro:api:shipments:write</code></td><td>Wysyłam z Allegro</td><td>Utworzenie i anulowanie przesyłki, zamówienie odbioru przez kuriera</td></tr>
+<tr><td><code>allegro:api:sale:offers:read</code></td><td>Oferty</td><td>Odczyt naszych ofert, stanów i cen</td></tr>
+<tr><td><code>allegro:api:sale:offers:write</code></td><td>Oferty, magazyn</td><td>Zmiana stanu i ceny, wystawienie, wznowienie i zakończenie oferty</td></tr>
+<tr><td><code>allegro:api:sale:settings:read</code></td><td>Wystawianie ofert</td><td>Odczyt cenników dostawy oraz warunków zwrotów i reklamacji do wyboru w ofercie</td></tr>
+<tr><td><code>allegro:api:payments:read</code></td><td>Zwroty wpłat</td><td>Sprawdzenie, czy zwrot wpłaty został wykonany</td></tr>
+<tr><td><code>allegro:api:payments:write</code></td><td>Zwroty wpłat</td><td>Zlecenie zwrotu wpłaty kupującemu przez uprawnionego pracownika</td></tr>
+<tr><td><code>allegro:api:billing:read</code></td><td>Rozliczenia</td><td>Odczyt prowizji i opłat do raportów wewnętrznych</td></tr>
+<tr><td><code>allegro:api:messaging</code></td><td>Wiadomości</td><td>Odczyt rozmów z kupującymi, odpowiedzi i załączniki</td></tr>
+<tr><td><code>allegro:api:disputes</code></td><td>Dyskusje i reklamacje</td><td>Odczyt zgłoszeń, odpowiedzi i zmiana statusu reklamacji</td></tr>
+<tr><td><code>allegro:api:profile:read</code></td><td>Połączenie konta</td><td>Odczyt identyfikatora i loginu, żeby rozpoznać podłączone konto</td></tr>
+</tbody></table></div>
+<p>ATLAS pobiera tylko zmiany od ostatniego odczytu tam, gdzie API na to pozwala, i sam zwalnia, gdy Allegro zwróci kod 429. Nie służy do masowego pobierania danych z serwisu.</p>
+</section>
+
+<section id="bezpieczenstwo">
+<h2>5. Dostęp i bezpieczeństwo danych</h2>
+<ul>
+<li><b>Klucze i tokeny.</b> Client Secret oraz tokeny OAuth są zapisane w bazie programu w postaci zaszyfrowanej przez Windows (DPAPI). Można je odczytać tylko na tym samym komputerze i koncie Windows. Program nie pokazuje ich ponownie na ekranie.</li>
+<li><b>Dostęp do programu.</b> Każdy pracownik loguje się własnym kontem i widzi tylko to, na co pozwala jego rola. Hasła są przechowywane jako skróty (scrypt). Ważne działania trafiają do dziennika.</li>
+<li><b>Dane kupujących.</b> Służą wyłącznie do realizacji zamówień, zwrotów i odpowiedzi. Trafiają tylko tam, gdzie wymaga tego zamówienie, czyli do przewoźnika i programu księgowego. Nie są sprzedawane ani używane do reklamy.</li>
+<li><b>Transmisja.</b> Połączenia z Allegro odbywają się wyłącznie przez HTTPS.</li>
+<li><b>Oddzielne konta.</b> Tokeny i dane każdego podłączonego konta Allegro są zapisane osobno.</li>
+<li><b>Odebranie dostępu.</b> Właściciel może w każdej chwili odłączyć konto w programie albo cofnąć zgodę w ustawieniach konta Allegro.</li>
+</ul>
+</section>
+
+<section id="kontakt">
+<h2>6. Dane kontaktowe</h2>
+<p>Za aplikację odpowiada firma GEARZ, jej właściciel i jedyny użytkownik.</p>
+<p>Pytania o działanie integracji można zgłosić na <a href="https://github.com/exter2703/atlas-docs/issues">stronie zgłoszeń tej dokumentacji</a>.</p>
+</section>
+</main>
+<footer class="wide">ATLAS-GEARZ, wewnętrzny program firmy GEARZ. Allegro jest znakiem swojego właściciela.</footer>
+</body>
+</html>
