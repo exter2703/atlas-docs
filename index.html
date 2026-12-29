@@ -30,7 +30,7 @@
 <li>Korzystają z niej tylko pracownicy firmy, każdy na własnym koncie z uprawnieniami do swojej pracy.</li>
 </ul>
 <h3>Dlaczego osobna aplikacja obok SubBase</h3>
-<p>W firmie działa też SubBase, inny program o innym zadaniu. SubBase przekazuje zamówienia i zwroty do programu księgowego Subiekt GT, a w Allegro odczytuje oceny produktów i obsługuje treść ofert. ATLAS odpowiada za realizację sprzedaży: zamówienia, przesyłki, zwroty, wpłaty i kontakt z kupującymi.</p>
+<p>ATLAS to program, w którym pracownicy realizują zamówienia: zmieniają ich status, nadają paczki przez Wysyłam z Allegro, drukują etykiety, obsługują zwroty i zwracają wpłaty. Aplikacja SubBase tego nie robi i nie ma uprawnień do przesyłek ani do płatności. Służy do pracy nad treścią ofert i do analiz sprzedaży, a wiadomości tylko odczytuje. Część uprawnień się powtarza, bo obie aplikacje pracują na tym samym koncie, ale w innym celu.</p>
 <p>Każdy program ma własną rejestrację, dzięki czemu prosi tylko o uprawnienia potrzebne do swojej pracy, przedstawia się w Allegro własną nazwą w nagłówku User-Agent, a jego dostęp można cofnąć bez zatrzymywania drugiego programu.</p>
 </section>
 
@@ -63,7 +63,7 @@
 
 <section id="uprawnienia">
 <h2>4. Wykorzystanie Allegro API i wymagane uprawnienia</h2>
-<p>Każde uprawnienie odpowiada konkretnej funkcji. O uprawnienia do Allegro Ads, kampanii, licytacji, ocen, fulfillmentu i programu partnerskiego ATLAS nie prosi.</p>
+<p>Każde uprawnienie odpowiada konkretnej funkcji. O uprawnienia do Allegro Ads, kampanii, licytacji, fulfillmentu i programu partnerskiego ATLAS nie prosi. Funkcje oznaczone jako planowane jeszcze nie działają.</p>
 <div class="table"><table>
 <thead><tr><th scope="col">Scope</th><th scope="col">Funkcja aplikacji</th><th scope="col">Wykorzystanie</th></tr></thead>
 <tbody>
@@ -74,11 +74,13 @@
 <tr><td><code>allegro:api:sale:offers:read</code></td><td>Oferty</td><td>Odczyt naszych ofert, stanów i cen</td></tr>
 <tr><td><code>allegro:api:sale:offers:write</code></td><td>Oferty, magazyn</td><td>Zmiana stanu i ceny, wystawienie, wznowienie i zakończenie oferty</td></tr>
 <tr><td><code>allegro:api:sale:settings:read</code></td><td>Wystawianie ofert</td><td>Odczyt cenników dostawy oraz warunków zwrotów i reklamacji do wyboru w ofercie</td></tr>
+<tr><td><code>allegro:api:sale:settings:write</code></td><td>Ustawienia sprzedaży (planowane)</td><td>Zmiana własnych cenników dostawy oraz warunków zwrotów i reklamacji</td></tr>
 <tr><td><code>allegro:api:payments:read</code></td><td>Zwroty wpłat</td><td>Sprawdzenie, czy zwrot wpłaty został wykonany</td></tr>
 <tr><td><code>allegro:api:payments:write</code></td><td>Zwroty wpłat</td><td>Zlecenie zwrotu wpłaty kupującemu przez uprawnionego pracownika</td></tr>
 <tr><td><code>allegro:api:billing:read</code></td><td>Rozliczenia</td><td>Odczyt prowizji i opłat do raportów wewnętrznych</td></tr>
 <tr><td><code>allegro:api:messaging</code></td><td>Wiadomości</td><td>Odczyt rozmów z kupującymi, odpowiedzi i załączniki</td></tr>
 <tr><td><code>allegro:api:disputes</code></td><td>Dyskusje i reklamacje</td><td>Odczyt zgłoszeń, odpowiedzi i zmiana statusu reklamacji</td></tr>
+<tr><td><code>allegro:api:ratings</code></td><td>Oceny (planowane)</td><td>Odczyt ocen kupujących przy zamówieniu i odpowiedzi na nie</td></tr>
 <tr><td><code>allegro:api:profile:read</code></td><td>Połączenie konta</td><td>Odczyt identyfikatora i loginu, żeby rozpoznać podłączone konto</td></tr>
 </tbody></table></div>
 <p>ATLAS pobiera tylko zmiany od ostatniego odczytu tam, gdzie API na to pozwala, i sam zwalnia, gdy Allegro zwróci kod 429. Nie służy do masowego pobierania danych z serwisu.</p>
